@@ -43,12 +43,33 @@ local function applyMap(spec)
   part.Position=Vector3.new(pos[1] or 0,pos[2] or 5,pos[3] or 0)
   part.Size=Vector3.new(math.clamp(size[1] or 4,.2,512),math.clamp(size[2] or 4,.2,512),math.clamp(size[3] or 4,.2,512))
   part.Color=Color3.fromRGB(math.clamp(color[1] or 120,0,255),math.clamp(color[2] or 120,0,255),math.clamp(color[3] or 150,0,255))
-  local mat=Enum.Material:FindFirstChild(p.material or "Concrete");if mat then part.Material=mat end
+  local mat=Enum.Material[p.material or "Concrete"];if mat then part.Material=mat end
   part.Anchored=true;part.Parent=folder
  end
  folder.Parent=workspace;Selection:Set({folder})
 end
-local busy=false
+local function applyAnimation(spec)
+ if type(spec)~="table" or type(spec.frames)~="table" then error("애니메이션 설계 데이터가 올바르지 않습니다") end
+ local sequence=Instance.new("KeyframeSequence")
+ sequence.Name="LANTERN Animation - "..tostring(spec.name or "Generated")
+ sequence.Loop=true
+ for _,frameData in ipairs(spec.frames) do
+  local keyframe=Instance.new("Keyframe")
+  keyframe.Time=math.max(0,tonumber(frameData.time) or 0)
+  local root=Instance.new("Pose");root.Name="HumanoidRootPart";root.CFrame=CFrame.new();root.Parent=keyframe
+  local moving=frameData.pose=="step"
+  local torso=Instance.new("Pose");torso.Name="LowerTorso";torso.CFrame=CFrame.Angles(0,0,moving and math.rad(5) or 0);torso.Parent=root
+  local upper=Instance.new("Pose");upper.Name="UpperTorso";upper.CFrame=CFrame.Angles(moving and math.rad(-4) or 0,0,0);upper.Parent=torso
+  local leftArm=Instance.new("Pose");leftArm.Name="LeftUpperArm";leftArm.CFrame=CFrame.Angles(moving and math.rad(-25) or 0,0,0);leftArm.Parent=upper
+  local rightArm=Instance.new("Pose");rightArm.Name="RightUpperArm";rightArm.CFrame=CFrame.Angles(moving and math.rad(25) or 0,0,0);rightArm.Parent=upper
+  local leftLeg=Instance.new("Pose");leftLeg.Name="LeftUpperLeg";leftLeg.CFrame=CFrame.Angles(moving and math.rad(20) or 0,0,0);leftLeg.Parent=torso
+  local rightLeg=Instance.new("Pose");rightLeg.Name="RightUpperLeg";rightLeg.CFrame=CFrame.Angles(moving and math.rad(-20) or 0,0,0);rightLeg.Parent=torso
+  keyframe.Parent=sequence
+ end
+ sequence.Parent=game:GetService("ServerStorage")
+ Selection:Set({sequence})
+end
+\nlocal busy=false
 button("연결 테스트",function()
  local ok,result=pcall(function()return request("/health","GET")end)
  status.Text=ok and "서버 연결 성공 · "..tostring(result.service) or tostring(result)
