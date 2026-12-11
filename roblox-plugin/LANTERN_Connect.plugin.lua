@@ -23,7 +23,8 @@ local function button(text,callback)
  local b=Instance.new("TextButton");b.Size=UDim2.new(1,0,0,34);b.BackgroundColor3=Color3.fromRGB(112,83,211);b.TextColor3=Color3.new(1,1,1);b.Text=text;b.Font=Enum.Font.GothamBold;b.TextSize=12;b.Parent=frame;b.MouseButton1Click:Connect(callback);return b
 end
 label("웹사이트 API 주소");local urlBox=input("https://your-api.onrender.com","apiUrl")
-label("Studio 플러그인 토큰");local tokenBox=input("Render의 STUDIO_PLUGIN_TOKEN과 동일한 값","apiToken")\nlabel("웹사이트 사용자 ID");local userBox=input("웹사이트 브라우저 사용자 ID","userId")
+label("Studio 플러그인 토큰");local tokenBox=input("Render의 STUDIO_PLUGIN_TOKEN과 동일한 값","apiToken")
+label("웹사이트 사용자 ID");local userBox=input("웹사이트 브라우저 사용자 ID","userId")
 local status=label("연결 대기 중",34);status.TextWrapped=true
 local function request(path,method,body)
  local base=(urlBox.Text or ""):gsub("/+$","");if base=="" then error("API 주소를 입력하세요") end
@@ -69,21 +70,25 @@ local function applyAnimation(spec)
  sequence.Parent=game:GetService("ServerStorage")
  Selection:Set({sequence})
 end
-\nlocal busy=false
+
+local busy=false
 button("연결 테스트",function()
  local ok,result=pcall(function()return request("/health","GET")end)
  status.Text=ok and "서버 연결 성공 · "..tostring(result.service) or tostring(result)
 end)
-button("AI 맵 명령 가져오기",function()
+button("제작 명령 가져오기",function()
  if busy then return end;busy=true
  local ok,err=pcall(function()
   local result=request("/api/studio/next","GET")
   if not result.command then status.Text="대기 중인 맵 명령이 없습니다.";return end
   if result.command.kind=="map" or result.command.kind=="model" then
-   ChangeHistoryService:SetWaypoint("Before LANTERN Map")
+   ChangeHistoryService:SetWaypoint("Before LANTERN Build")
    applyMap(result.command.payload)
-   ChangeHistoryService:SetWaypoint("After LANTERN Map")
-   status.Text="맵을 Workspace에 생성했습니다."
+   ChangeHistoryService:SetWaypoint("After LANTERN Build")
+   status.Text="모델/맵을 Workspace에 생성했습니다."
+  elseif result.command.kind=="animation" then
+   applyAnimation(result.command.payload)
+   status.Text="애니메이션 KeyframeSequence를 ServerStorage에 생성했습니다."
   else status.Text="지원하지 않는 명령: "..tostring(result.command.kind) end
  end)
  if not ok then status.Text="오류: "..tostring(err) end
