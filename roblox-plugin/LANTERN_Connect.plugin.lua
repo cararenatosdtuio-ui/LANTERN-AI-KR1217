@@ -23,11 +23,11 @@ local function button(text,callback)
  local b=Instance.new("TextButton");b.Size=UDim2.new(1,0,0,34);b.BackgroundColor3=Color3.fromRGB(112,83,211);b.TextColor3=Color3.new(1,1,1);b.Text=text;b.Font=Enum.Font.GothamBold;b.TextSize=12;b.Parent=frame;b.MouseButton1Click:Connect(callback);return b
 end
 label("웹사이트 API 주소");local urlBox=input("https://your-api.onrender.com","apiUrl")
-label("Studio 플러그인 토큰");local tokenBox=input("Render의 STUDIO_PLUGIN_TOKEN과 동일한 값","apiToken")
+label("Studio 플러그인 토큰");local tokenBox=input("Render의 STUDIO_PLUGIN_TOKEN과 동일한 값","apiToken")\nlabel("웹사이트 사용자 ID");local userBox=input("웹사이트 브라우저 사용자 ID","userId")
 local status=label("연결 대기 중",34);status.TextWrapped=true
 local function request(path,method,body)
  local base=(urlBox.Text or ""):gsub("/+$","");if base=="" then error("API 주소를 입력하세요") end
- local headers={["Content-Type"]="application/json",["x-lantern-studio-token"]=tokenBox.Text}
+ local headers={["Content-Type"]="application/json",["x-lantern-studio-token"]=tokenBox.Text,["x-lantern-user"]=userBox.Text}
  local result=HttpService:RequestAsync({Url=base..path,Method=method or "GET",Headers=headers,Body=body and HttpService:JSONEncode(body) or nil})
  if not result.Success then error("API 오류 "..tostring(result.StatusCode)..": "..result.Body) end
  return HttpService:JSONDecode(result.Body)
