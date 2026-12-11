@@ -58,7 +58,7 @@ button("AI 맵 명령 가져오기",function()
  local ok,err=pcall(function()
   local result=request("/api/studio/next","GET")
   if not result.command then status.Text="대기 중인 맵 명령이 없습니다.";return end
-  if result.command.kind=="map" then
+  if result.command.kind=="map" or result.command.kind=="model" then
    ChangeHistoryService:SetWaypoint("Before LANTERN Map")
    applyMap(result.command.payload)
    ChangeHistoryService:SetWaypoint("After LANTERN Map")
